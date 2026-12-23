@@ -32,6 +32,8 @@ internal sealed class PostgresEpicRepository : IEpicRepository
         epicToUpdate?.ChangeStatus(existingEpic.Status);
         epicToUpdate?.ChangeDescription(existingEpic.Description);
         epicToUpdate?.ChangeAcceptanceCriteria(existingEpic.AcceptanceCriteria);
+
+        await _dbContext.SaveChangesAsync();
     }
     
     public async Task UpdateEpicAsync(DraftEpic existingEpic)
@@ -39,6 +41,8 @@ internal sealed class PostgresEpicRepository : IEpicRepository
         var epicToUpdate = await GetEpicAsync<DraftEpic>(existingEpic.Id);
 
         epicToUpdate?.ChangeName(existingEpic.Name);
+
+        await _dbContext.SaveChangesAsync();
     }
 
     public async Task DeleteEpicAsync(Epic epic)
