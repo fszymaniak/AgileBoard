@@ -120,7 +120,7 @@ public class DomainDrivenDesignTests
     {
         // Arrange
         var coreAssembly = typeof(AgileBoard.Core.Entities.Epic).Assembly;
-        var applicationAssembly = typeof(AgileBoard.Application.Services.EpicsService.IEpicsService).Assembly;
+        var applicationAssembly = typeof(AgileBoard.Application.Abstractions.ICommand).Assembly;
 
         // Act - Check Core has only interfaces
         var coreResult = Types.InAssembly(coreAssembly)

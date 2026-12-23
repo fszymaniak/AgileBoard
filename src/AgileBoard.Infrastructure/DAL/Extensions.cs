@@ -1,4 +1,8 @@
-﻿using AgileBoard.Core.Repositories;
+﻿using AgileBoard.Application.Abstractions;
+using AgileBoard.Application.DTO;
+using AgileBoard.Application.Queries;
+using AgileBoard.Core.Repositories;
+using AgileBoard.Infrastructure.DAL.Handlers;
 using AgileBoard.Infrastructure.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +22,8 @@ internal static class Extensions
         
         services.AddDbContext<AgileBoardDbContext>(x => x.UseNpgsql(options.ConnectionString));
         services.AddScoped<IEpicRepository, PostgresEpicRepository>();
+        services.AddScoped<IQueryHandler<GetEpic, EpicDto>, GetEpicHandler>();
+        services.AddScoped<IQueryHandler<GetEpics, IEnumerable<EpicDto>>, GetEpicsHandler>();
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
         return services;

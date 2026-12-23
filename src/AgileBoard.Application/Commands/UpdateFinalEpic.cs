@@ -1,3 +1,5 @@
-﻿namespace AgileBoard.Application.Commands;
+﻿using AgileBoard.Application.Abstractions;
 
-public record UpdateFinalEpic(Guid Id, string Name, string Status, string Description, string AcceptanceCriteria);
+namespace AgileBoard.Application.Commands;
+
+public record UpdateFinalEpic(Guid Id, string Name, string Status, string Description, string AcceptanceCriteria) : ICommand;

@@ -68,25 +68,23 @@ public class NamingConventionTests
     }
 
     [Fact]
-    public void Services_Should_Have_Service_Suffix()
+    public void Command_Handlers_Should_Have_Handler_Suffix()
     {
         // Arrange
-        var applicationAssembly = typeof(AgileBoard.Application.Services.EpicsService.IEpicsService).Assembly;
+        var applicationAssembly = typeof(AgileBoard.Application.Abstractions.ICommand).Assembly;
 
         // Act
         var result = Types.InAssembly(applicationAssembly)
             .That()
-            .ResideInNamespaceStartingWith("AgileBoard.Application.Services")
+            .ResideInNamespace("AgileBoard.Application.Commands.Handlers")
             .And()
             .AreClasses()
-            .And()
-            .AreNotAbstract()
             .Should()
-            .HaveNameEndingWith("Service")
+            .HaveNameEndingWith("Handler")
             .GetResult();
 
         // Assert
-        Assert.True(result.IsSuccessful, $"All service implementations should end with 'Service'. Violations: {string.Join(", ", result.FailingTypeNames ?? new List<string>())}");
+        Assert.True(result.IsSuccessful, $"All command handlers should end with 'Handler'. Violations: {string.Join(", ", result.FailingTypeNames ?? new List<string>())}");
     }
 
     [Fact]
@@ -109,26 +107,6 @@ public class NamingConventionTests
 
         // Assert
         Assert.True(result.IsSuccessful, $"All domain service implementations should end with 'Service'. Violations: {string.Join(", ", result.FailingTypeNames ?? new List<string>())}");
-    }
-
-    [Fact]
-    public void Service_Interfaces_Should_Start_With_I()
-    {
-        // Arrange
-        var applicationAssembly = typeof(AgileBoard.Application.Services.EpicsService.IEpicsService).Assembly;
-
-        // Act
-        var result = Types.InAssembly(applicationAssembly)
-            .That()
-            .ResideInNamespaceStartingWith("AgileBoard.Application.Services")
-            .And()
-            .AreInterfaces()
-            .Should()
-            .HaveNameStartingWith("I")
-            .GetResult();
-
-        // Assert
-        Assert.True(result.IsSuccessful, $"All service interfaces should start with 'I'. Violations: {string.Join(", ", result.FailingTypeNames ?? new List<string>())}");
     }
 
     [Fact]
@@ -197,7 +175,7 @@ public class NamingConventionTests
     public void DTOs_Should_Have_Dto_Suffix()
     {
         // Arrange
-        var applicationAssembly = typeof(AgileBoard.Application.Services.EpicsService.IEpicsService).Assembly;
+        var applicationAssembly = typeof(AgileBoard.Application.Abstractions.ICommand).Assembly;
 
         // Act
         var result = Types.InAssembly(applicationAssembly)

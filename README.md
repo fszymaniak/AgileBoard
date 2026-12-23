@@ -8,9 +8,17 @@ A Domain-Driven Design (DDD) application following Clean Architecture principles
 
 This project implements Clean Architecture with DDD patterns:
 - **Core Layer**: Domain entities, value objects, domain services, and policies
-- **Application Layer**: Use cases, commands, and application services
-- **Infrastructure Layer**: Data access, repositories, and external integrations
+- **Application Layer**: Commands with their handlers, queries, and DTOs
+- **Infrastructure Layer**: Data access, repositories, query handlers, and external integrations
 - **API Layer**: REST API controllers and endpoints
+
+### CQRS
+
+Reads and writes take separate paths over the same database:
+- **Commands** (`Application/Commands`) go through a handler, domain services and `IEpicRepository`. They return nothing.
+- **Queries** (`Application/Queries`) are handled in `Infrastructure/DAL/Handlers`, which read from the `DbContext` without tracking and return DTOs, bypassing the repository.
+
+Controllers inject the handler they need through `ICommandHandler<TCommand>` or `IQueryHandler<TQuery, TResult>`. New handlers have to be registered in the `Extensions` class of their layer.
 
 ## Testing
 
@@ -38,5 +46,6 @@ Architectural tests automatically verify:
 - Proper naming conventions (Controllers, Services, Repositories, etc.)
 - Value Objects are immutable and sealed
 - Policies implement proper interfaces
-- Commands are immutable records
+- Every command and query has exactly one handler
+- Query handlers do not use the write side, and command handlers do not use the read side
 - Controllers communicate through Application layer abstraction
