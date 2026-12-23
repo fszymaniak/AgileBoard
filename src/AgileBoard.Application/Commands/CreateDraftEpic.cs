@@ -1,3 +1,5 @@
-﻿namespace AgileBoard.Application.Commands;
+﻿using AgileBoard.Application.Abstractions;
 
-public record CreateDraftEpic(Guid Id, string Name, DateTimeOffset CreatedDate);
+namespace AgileBoard.Application.Commands;
+
+public record CreateDraftEpic(Guid Id, string Name, DateTimeOffset CreatedDate) : ICommand;

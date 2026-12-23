@@ -1,3 +1,5 @@
-﻿namespace AgileBoard.Application.Commands;
+﻿using AgileBoard.Application.Abstractions;
 
-public record DeleteEpic(Guid? EpicId);
+namespace AgileBoard.Application.Commands;
+
+public record DeleteEpic(Guid? EpicId) : ICommand;

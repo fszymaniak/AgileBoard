@@ -1,3 +1,5 @@
-﻿namespace AgileBoard.Application.Commands;
+﻿using AgileBoard.Application.Abstractions;
 
-public record UpdateDraftEpic(Guid Id, string Name);
+namespace AgileBoard.Application.Commands;
+
+public record UpdateDraftEpic(Guid Id, string Name) : ICommand;

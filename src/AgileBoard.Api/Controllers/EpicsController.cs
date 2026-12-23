@@ -1,7 +1,8 @@
-﻿using AgileBoard.Application.Commands;
+using AgileBoard.Application.Abstractions;
+using AgileBoard.Application.Commands;
+using AgileBoard.Application.DTO;
+using AgileBoard.Application.Queries;
 using AgileBoard.Application.Services.Clock;
-using AgileBoard.Application.Services.EpicsService;
-using AgileBoard.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AgileBoard.Api.Controllers;
@@ -10,87 +11,80 @@ namespace AgileBoard.Api.Controllers;
 [Route("epics")]
 public sealed class EpicsController : ControllerBase
 {
-    private readonly IEpicsService _service;
+    private readonly ICommandHandler<CreateFinalEpic> _createFinalEpicHandler;
+    private readonly ICommandHandler<CreateDraftEpic> _createDraftEpicHandler;
+    private readonly ICommandHandler<UpdateFinalEpic> _updateFinalEpicHandler;
+    private readonly ICommandHandler<UpdateDraftEpic> _updateDraftEpicHandler;
+    private readonly ICommandHandler<DeleteEpic> _deleteEpicHandler;
+    private readonly IQueryHandler<GetEpics, IEnumerable<EpicDto>> _getEpicsHandler;
+    private readonly IQueryHandler<GetEpic, EpicDto> _getEpicHandler;
     private readonly IClock _clock;
 
-    public EpicsController(IEpicsService service, IClock clock)
+    public EpicsController(
+        ICommandHandler<CreateFinalEpic> createFinalEpicHandler,
+        ICommandHandler<CreateDraftEpic> createDraftEpicHandler,
+        ICommandHandler<UpdateFinalEpic> updateFinalEpicHandler,
+        ICommandHandler<UpdateDraftEpic> updateDraftEpicHandler,
+        ICommandHandler<DeleteEpic> deleteEpicHandler,
+        IQueryHandler<GetEpics, IEnumerable<EpicDto>> getEpicsHandler,
+        IQueryHandler<GetEpic, EpicDto> getEpicHandler,
+        IClock clock)
     {
-        _service = service;
+        _createFinalEpicHandler = createFinalEpicHandler;
+        _createDraftEpicHandler = createDraftEpicHandler;
+        _updateFinalEpicHandler = updateFinalEpicHandler;
+        _updateDraftEpicHandler = updateDraftEpicHandler;
+        _deleteEpicHandler = deleteEpicHandler;
+        _getEpicsHandler = getEpicsHandler;
+        _getEpicHandler = getEpicHandler;
         _clock = clock;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<FinalEpic>>> Get() => Ok(await _service.GetAllEpicAsync());
+    public async Task<ActionResult<IEnumerable<EpicDto>>> Get() => Ok(await _getEpicsHandler.HandleAsync(new GetEpics()));
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<Epic>> Get(Guid id)
-    {
-        var epic = await _service.GetEpicAsync<Epic>(id);
-        if (epic is null)
-        {
-            return NotFound();
-        }
-
-        return Ok(epic);
-    }
+    public async Task<ActionResult<EpicDto>> Get(Guid id) => Ok(await _getEpicHandler.HandleAsync(new GetEpic(id)));
 
     [HttpPost("final")]
     public async Task<ActionResult> Post(CreateFinalEpic command)
     {
-        var id = await _service.CreateFinalEpicAsync(command with { Id = Guid.NewGuid(), Status = "New", CreatedDate = _clock.Current() });
-        
-        if (id is null)
-        {
-            return BadRequest();
-        }
+        command = command with { Id = Guid.NewGuid(), Status = "New", CreatedDate = _clock.Current() };
+        await _createFinalEpicHandler.HandleAsync(command);
 
-        return CreatedAtAction(nameof(Get), new { id }, null);
+        return CreatedAtAction(nameof(Get), new { id = command.Id }, null);
     }
-    
+
     [HttpPost("draft")]
     public async Task<ActionResult> Post(CreateDraftEpic command)
     {
-        var id = await _service.CreateDraftEpicAsync(command with { Id = Guid.NewGuid(), Name = command.Name, CreatedDate = _clock.Current() });
-        
-        if (id is null)
-        {
-            return BadRequest();
-        }
+        command = command with { Id = Guid.NewGuid(), CreatedDate = _clock.Current() };
+        await _createDraftEpicHandler.HandleAsync(command);
 
-        return CreatedAtAction(nameof(Get), new { id }, null);
+        return CreatedAtAction(nameof(Get), new { id = command.Id }, null);
     }
-    
 
     [HttpPut("final/{id:guid}")]
-    public async Task<ActionResult<FinalEpic>> Put(Guid id, UpdateFinalEpic command)
+    public async Task<ActionResult> Put(Guid id, UpdateFinalEpic command)
     {
-        if (await _service.UpdateFinalEpicAsync(command with { Id = id }))
-        {
-            return NoContent();
-        }
+        await _updateFinalEpicHandler.HandleAsync(command with { Id = id });
 
-        return NotFound();
+        return NoContent();
     }
-    
+
     [HttpPut("draft/{id:guid}")]
-    public async Task<ActionResult<DraftEpic>> Put(Guid id, UpdateDraftEpic command)
+    public async Task<ActionResult> Put(Guid id, UpdateDraftEpic command)
     {
-        if (await _service.UpdateDraftEpicAsync(command with { Id = id }))
-        {
-            return NoContent();
-        }
+        await _updateDraftEpicHandler.HandleAsync(command with { Id = id });
 
-        return NotFound();
+        return NoContent();
     }
-    
+
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id)
     {
-        if (await _service.DeleteEpicAsync(new DeleteEpic(id)))
-        {
-            return NoContent();
-        }
+        await _deleteEpicHandler.HandleAsync(new DeleteEpic(id));
 
-        return NotFound();
+        return NoContent();
     }
 }
